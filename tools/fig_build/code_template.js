@@ -7,7 +7,8 @@ const DATA = /*__DATA__*/;
 const HEXES = {};
 Object.keys(DATA.tokens).forEach(group => {
   Object.keys(DATA.tokens[group]).forEach(shade => {
-    HEXES[group + "/" + shade] = DATA.tokens[group][shade].value.toUpperCase();
+    // build script embeds flat "GROUP/shade" -> "#RRGGBB" strings (already uppercase)
+    HEXES[group + "/" + shade] = String(DATA.tokens[group][shade]).toUpperCase();
   });
 });
 const VAR_BY_HEX = {};
@@ -139,8 +140,10 @@ async function main() {
   rep2.x = 0; rep2.y = 400;
   try { figma.ui.postMessage({ type: "report", text: JSON.stringify(report) }); } catch (e) {}
   try { figma.ui.postMessage({ type: "done", payload: report }); } catch (e) {}
+  try { figma.closePlugin(); } catch (e) {}   // release the running toast
 }
 
 main().catch(e => {
   try { figma.ui.postMessage({ type: "fail", msg: String(e) }); } catch (e2) {}
+  try { figma.closePlugin(); } catch (e3) {}
 });

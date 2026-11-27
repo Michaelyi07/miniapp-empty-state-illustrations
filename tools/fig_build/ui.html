@@ -5,15 +5,28 @@
 <script>
   const statusEl = document.getElementById("status");
   const reportEl = document.getElementById("report");
+  function downloadReport(text) {
+    try {
+      const blob = new Blob([text], { type: "application/json" });
+      const a = document.createElement("a");
+      a.href = URL.createObjectURL(blob);
+      a.download = "fig-build-report.json";
+      document.body.appendChild(a);
+      a.click();
+      a.remove();
+    } catch (e) {}
+  }
   onmessage = (event) => {
     const m = event.data.pluginMessage;
     if (!m) return;
     if (m.type === "log") { statusEl.textContent = m.msg; }
     if (m.type === "report") {
       reportEl.textContent = m.text;
-      try { navigator.clipboard.writeText(m.text); statusEl.textContent = "report copied to clipboard"; } catch (e) {}
+      downloadReport(m.text);
+      try { navigator.clipboard.writeText(m.text); } catch (e) {}
+      statusEl.textContent = "report downloaded (fig-build-report.json) + copied";
     }
-    if (m.type === "done") { statusEl.textContent = "FINAL ok — report copied to clipboard"; }
+    if (m.type === "done") { statusEl.textContent = "FINAL ok — plugin will close"; }
     if (m.type === "fail") { statusEl.textContent = "FAILED: " + m.msg; }
   };
 </script>

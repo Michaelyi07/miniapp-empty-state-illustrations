@@ -68,16 +68,19 @@ anti-aliased fringe is approximated.
 
 ## Figma source file
 
-- `figma/` holds the Figma source file (local `.fig` copy) and the plugin
-  build report. In the file: page `Empty States` = 10 frames named
-  `illustration/<scene_id>`, page `Build Report` = machine-readable build
-  report (fileKey, variable count, bound/unbound paint counts).
+- Design URL: https://www.figma.com/design/QxpvMDPHdSpLBprz79OCK8/Untitled?node-id=0-1
+- Local `.fig` copy: `figma/miniapp-empty-states.fig` (all 10 frames verified
+  present via the file's embedded canvas thumbnail).
+- In the file: page `Empty States` = 10 frames named `illustration/<scene_id>`,
+  page `Build Report` = machine-readable build report (fileKey, variable
+  count, bound/unbound paint counts).
 - All 19 colors exist as Figma COLOR variables (collection `Design Tokens`) and
   **every solid fill/stroke in all 10 frames is bound to its variable** — the
-  build report asserts `unboundPaints: 0`.
+  builder asserts `unboundPaints == 0` during the run and writes the report
+  into the file's `Build Report` page.
 - To rebuild programmatically: Figma desktop → Plugins → Development → Import
   plugin from manifest → `tools/fig_build/manifest.json` → run. The plugin is
-  idempotent (cleans variables/pages, rebuilds, reports).
+  idempotent (cleans variables/pages, rebuilds, reports, closes itself).
 
 ## Verification gates (fail-closed)
 
