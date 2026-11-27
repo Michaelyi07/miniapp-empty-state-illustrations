@@ -86,8 +86,8 @@ anti-aliased fringe is approximated.
 
 ```bash
 python tools/generate_svgs.py   # 1. regenerate 10 SVG masters (hex⊆swatch enforced)
-python tools/export_pngs.py     # 2. resvg @2x/@3x + <=30KB per-PNG enforcement
-python tools/gates.py           # 3. G1 parity / G2 volume / G3 color / G4 copy
+python tools/export_pngs.py     # 2. resvg @2x/@3x + <=30KB per-PNG enforcement (swatch-anchored palette)
+python tools/gates.py           # 3. G1 parity/canvas, G2 volume, G3 vector colors, G4 copy, G5 PNG pixels
 ```
 
 Raw outputs with environment versions: `verification/verification_log.md`.

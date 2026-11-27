@@ -41,9 +41,9 @@ for sub, w, h in (("2x", 960, 720), ("3x", 1440, 1080)):
         ok = im.size == (w, h) and 0 < size <= LIMIT
         g2 &= ok
         rows.append({"file": f"exports/{sub}/{p.name}", "width": im.size[0], "height": im.size[1],
-                     "bytes": size, "status": "PASS" if ok else "FAIL"})
+                     "bytes": size, "mode": im.mode, "status": "PASS" if ok else "FAIL"})
 with open(ROOT / "tables" / "volume_list.csv", "w", newline="", encoding="utf-8") as f:
-    wtr = csv.DictWriter(f, fieldnames=["file", "width", "height", "bytes", "status"])
+    wtr = csv.DictWriter(f, fieldnames=["file", "width", "height", "bytes", "mode", "status"])
     wtr.writeheader(); wtr.writerows(rows)
 mx = max(r["bytes"] for r in rows)
 results.append(("G2 volume <=30KB", f"rows={len(rows)} max_bytes={mx} fails={sum(1 for r in rows if r['status']=='FAIL')}", g2))
@@ -94,6 +94,39 @@ g4 = len(copy_rows) == 10 and not missing and ids_match and not name_mismatch
 results.append(("G4 copy table",
                 f"rows={len(copy_rows)} empty_fields={missing} ids_match={ids_match} "
                 f"verbatim_name_mismatch={name_mismatch}", g4))
+
+# ---- G5 PNG pixel sampling (interior solid areas exactly on the swatch) ----
+# Anti-aliased edge pixels are interpolations of neighboring colors by physics
+# of rasterization and are excluded by construction: a pixel counts as interior
+# only when its 4-neighbourhood is identical. Every interior pixel RGB must be
+# exactly a swatch token value.
+import numpy as np
+lines_png = ["## PNG pixel sampling (per file)", ""]
+g5 = True
+for sub in ("2x", "3x"):
+    for p in sorted((ROOT / "exports" / sub).glob("*.png")):
+        a = np.asarray(Image.open(p).convert("RGBA")).astype(np.int16)
+        same = np.ones(a.shape[:2], bool)
+        for axis, shift in ((0, 1), (0, -1), (1, 1), (1, -1)):
+            n = np.roll(a, shift, axis=axis)
+            if shift == 1:
+                same[-1, :] = False
+            if shift == -1:
+                same[0, :] = False
+            same &= (n == a).all(axis=2)
+        interior = a[same]
+        rgb = {("#%02X%02X%02X" % (r, gg, b)) for r, gg, b, al in interior if al > 0}
+        oos = sorted(c for c in rgb if c.upper() not in SWATCH)
+        g5 &= not oos
+        lines_png.append(f"- {sub}/{p.name}: interior_colors={len(rgb)} "
+                         f"out_of_swatch={len(oos)}{' -> ' + ', '.join(oos) if oos else ''} "
+                         f"verdict={'PASS' if not oos else 'FAIL'}")
+lines_png.append("")
+lines_png.append(f"overall: {'PASS' if g5 else 'FAIL'} — interior (non-anti-aliased) pixels are exactly swatch colors; "
+                 "edge pixels are rasterization interpolations of neighboring colors (disclosed).")
+with open(ROOT / "tables" / "color_checklist.md", "a", encoding="utf-8") as f:
+    f.write("\n" + "\n".join(lines_png) + "\n")
+results.append(("G5 PNG pixel sampling", f"interior pixels exactly on swatch: {'PASS' if g5 else 'FAIL'}", g5))
 
 print("SWATCH:", len(SWATCH), "tokens")
 for name, detail, ok in results:

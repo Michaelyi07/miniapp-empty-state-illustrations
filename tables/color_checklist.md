@@ -64,3 +64,27 @@ Every distinct 6-digit hex color literal anywhere in each SVG (attributes, style
 
 swatch size: 19 tokens; total violations: 0
 overall: PASS
+## PNG pixel sampling (per file)
+
+- 2x/load_failed.png: interior_colors=6 out_of_swatch=0 verdict=PASS
+- 2x/network_error.png: interior_colors=5 out_of_swatch=0 verdict=PASS
+- 2x/no_activity.png: interior_colors=9 out_of_swatch=0 verdict=PASS
+- 2x/no_messages.png: interior_colors=9 out_of_swatch=0 verdict=PASS
+- 2x/no_supply_demand.png: interior_colors=8 out_of_swatch=0 verdict=PASS
+- 2x/request_submitted.png: interior_colors=8 out_of_swatch=0 verdict=PASS
+- 2x/search_empty.png: interior_colors=8 out_of_swatch=0 verdict=PASS
+- 2x/signed_in_success.png: interior_colors=11 out_of_swatch=0 verdict=PASS
+- 2x/uncertified.png: interior_colors=9 out_of_swatch=0 verdict=PASS
+- 2x/under_review.png: interior_colors=8 out_of_swatch=0 verdict=PASS
+- 3x/load_failed.png: interior_colors=6 out_of_swatch=0 verdict=PASS
+- 3x/network_error.png: interior_colors=5 out_of_swatch=0 verdict=PASS
+- 3x/no_activity.png: interior_colors=9 out_of_swatch=0 verdict=PASS
+- 3x/no_messages.png: interior_colors=9 out_of_swatch=0 verdict=PASS
+- 3x/no_supply_demand.png: interior_colors=8 out_of_swatch=0 verdict=PASS
+- 3x/request_submitted.png: interior_colors=8 out_of_swatch=0 verdict=PASS
+- 3x/search_empty.png: interior_colors=8 out_of_swatch=0 verdict=PASS
+- 3x/signed_in_success.png: interior_colors=11 out_of_swatch=0 verdict=PASS
+- 3x/uncertified.png: interior_colors=9 out_of_swatch=0 verdict=PASS
+- 3x/under_review.png: interior_colors=8 out_of_swatch=0 verdict=PASS
+
+overall: PASS — interior (non-anti-aliased) pixels are exactly swatch colors; edge pixels are rasterization interpolations of neighboring colors (disclosed).
