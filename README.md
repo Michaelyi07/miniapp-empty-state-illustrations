@@ -75,9 +75,13 @@ anti-aliased fringe is approximated.
   page `Build Report` = machine-readable build report (fileKey, variable
   count, bound/unbound paint counts).
 - All 19 colors exist as Figma COLOR variables (collection `Design Tokens`) and
-  **every solid fill/stroke in all 10 frames is bound to its variable** — the
-  builder counts unbound paints and records any nonzero count in the report's
-  `buildErrors`; the report JSON is written into the file's `Build Report` page.
+  **every solid fill/stroke of rendered geometry in all 10 frames is bound to
+  its variable**. The builder additionally strips importer-default black paints
+  (SVG default `fill=black` on non-fillable elements such as `<line>` and
+  `clipPath` rects — the authored SVGs contain zero black, gates-enforced) and
+  accounts for them in the report's `removedBlackPaints`; any nonzero
+  `unboundPaints` is recorded in `buildErrors`. The report JSON is written
+  into the file's `Build Report` page.
 - To rebuild programmatically: Figma desktop → Plugins → Development → Import
   plugin from manifest → `tools/fig_build/manifest.json` → run. The plugin is
   idempotent (cleans variables/pages, rebuilds, reports, closes itself).

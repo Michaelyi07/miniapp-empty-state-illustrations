@@ -71,7 +71,7 @@ async function main() {
 
   // 4) import SVG masters + bind every solid paint hex to its variable
   const frames = [];
-  let boundCount = 0, unboundCount = 0;
+  let boundCount = 0, unboundCount = 0, removedBlack = 0;
   const unboundHexes = {};
   let x = 0;
   for (const scene of DATA.scenes) {
@@ -84,18 +84,25 @@ async function main() {
         if ("fills" in n && Array.isArray(n.fills)) {
           const fills = [...n.fills];
           let changed = false;
+          const outFills = [];
           for (let i = 0; i < fills.length; i++) {
             const p = fills[i];
             if (p && p.type === "SOLID") {
               const hex = rgbToHex(p.color);
               const v = varMap[hex];
               if (v) {
-                fills[i] = figma.variables.setBoundVariableForPaint(p, "color", v);
+                outFills.push(figma.variables.setBoundVariableForPaint(p, "color", v));
                 boundCount++; changed = true;
-              } else { unboundCount++; unboundHexes[hex] = (unboundHexes[hex] || 0) + 1; }
-            }
+              } else if (hex === "#000000") {
+                // authored SVGs contain zero #000000 (gates-enforced), so any black
+                // paint is an importer default (SVG fill=black on non-fillable
+                // elements); remove it and account for it
+                removedBlack++; changed = true;
+              } else { unboundCount++; unboundHexes[hex] = (unboundHexes[hex] || 0) + 1;
+                       outFills.push(p); }
+            } else outFills.push(p);
           }
-          if (changed) n.fills = fills;
+          if (changed) n.fills = outFills;
         }
         if ("strokes" in n && Array.isArray(n.strokes)) {
           const strokes = [...n.strokes];
@@ -131,6 +138,7 @@ async function main() {
     variables: Object.keys(varMap).length,
     boundPaints: boundCount,
     unboundPaints: unboundCount,
+    removedBlackPaints: removedBlack,
     buildErrors: buildErrors,
   };
   updateRep("FINAL " + JSON.stringify(report));

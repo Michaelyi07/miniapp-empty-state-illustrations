@@ -38,7 +38,9 @@ def ci(x, y, r, fill):
     return f'<circle cx="{x}" cy="{y}" r="{r}" fill="{fill}"/>'
 
 def ln(x1, y1, x2, y2, stroke, w, extra=""):
-    return (f'<line x1="{x1}" y1="{y1}" x2="{x2}" y2="{y2}" stroke="{stroke}" '
+    # explicit fill="none": SVG default fill is black, which Figma's importer
+    # materializes as an unbound solid paint on <line>-derived vectors
+    return (f'<line x1="{x1}" y1="{y1}" x2="{x2}" y2="{y2}" fill="none" stroke="{stroke}" '
             f'stroke-width="{w}" stroke-linecap="round"{extra}/>')
 
 def pt(d, fill=None, stroke=None, w=None, extra=""):
