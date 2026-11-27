@@ -1,0 +1,19 @@
+{
+  "canvas": {"design_draft_width_rpx": 750, "illustration_rpx": [480, 360], "png_scales": {"2x": [960, 720], "3x": [1440, 1080]}},
+  "tokens_source": "tokens/tokens.json",
+  "scenes": [
+    {"id": "no_activity", "name_zh": "暂无活动", "svg": "illustrations/no_activity.svg", "png_2x": "exports/2x/no_activity.png", "png_3x": "exports/3x/no_activity.png"},
+    {"id": "no_supply_demand", "name_zh": "暂无供需", "svg": "illustrations/no_supply_demand.svg", "png_2x": "exports/2x/no_supply_demand.png", "png_3x": "exports/3x/no_supply_demand.png"},
+    {"id": "search_empty", "name_zh": "搜索无结果", "svg": "illustrations/search_empty.svg", "png_2x": "exports/2x/search_empty.png", "png_3x": "exports/3x/search_empty.png"},
+    {"id": "network_error", "name_zh": "网络错误", "svg": "illustrations/network_error.svg", "png_2x": "exports/2x/network_error.png", "png_3x": "exports/3x/network_error.png"},
+    {"id": "load_failed", "name_zh": "加载失败", "svg": "illustrations/load_failed.svg", "png_2x": "exports/2x/load_failed.png", "png_3x": "exports/3x/load_failed.png"},
+    {"id": "under_review", "name_zh": "审核中", "svg": "illustrations/under_review.svg", "png_2x": "exports/2x/under_review.png", "png_3x": "exports/3x/under_review.png"},
+    {"id": "uncertified", "name_zh": "未认证（引导认证）", "svg": "illustrations/uncertified.svg", "png_2x": "exports/2x/uncertified.png", "png_3x": "exports/3x/uncertified.png"},
+    {"id": "no_messages", "name_zh": "暂无消息", "svg": "illustrations/no_messages.svg", "png_2x": "exports/2x/no_messages.png", "png_3x": "exports/3x/no_messages.png"},
+    {"id": "request_submitted", "name_zh": "对接请求已提交", "svg": "illustrations/request_submitted.svg", "png_2x": "exports/2x/request_submitted.png", "png_3x": "exports/3x/request_submitted.png"},
+    {"id": "signed_in_success", "name_zh": "签到成功", "svg": "illustrations/signed_in_success.svg", "png_2x": "exports/2x/signed_in_success.png", "png_3x": "exports/3x/signed_in_success.png"}
+  ],
+  "copy_table": "tables/copy_table.csv",
+  "volume_list": "tables/volume_list.csv",
+  "color_checklist": "tables/color_checklist.md"
+}

@@ -1,0 +1,19 @@
+<div style="font-family: sans-serif; padding: 12px; font-size: 12px;">
+  <div id="status">waiting…</div>
+  <pre id="report" style="white-space: pre-wrap; background: #f5f5f5; padding: 8px; max-height: 300px; overflow: auto;"></pre>
+</div>
+<script>
+  const statusEl = document.getElementById("status");
+  const reportEl = document.getElementById("report");
+  onmessage = (event) => {
+    const m = event.data.pluginMessage;
+    if (!m) return;
+    if (m.type === "log") { statusEl.textContent = m.msg; }
+    if (m.type === "report") {
+      reportEl.textContent = m.text;
+      try { navigator.clipboard.writeText(m.text); statusEl.textContent = "report copied to clipboard"; } catch (e) {}
+    }
+    if (m.type === "done") { statusEl.textContent = "FINAL ok — report copied to clipboard"; }
+    if (m.type === "fail") { statusEl.textContent = "FAILED: " + m.msg; }
+  };
+</script>

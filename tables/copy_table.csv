@@ -1,0 +1,11 @@
+﻿id,scene_name_zh,svg,png_2x,png_3x,empty_text_zh,button_label_zh
+no_activity,暂无活动,illustrations/no_activity.svg,exports/2x/no_activity.png,exports/3x/no_activity.png,"暂无活动，去看看会员企业最近在办什么",去看看活动
+no_supply_demand,暂无供需,illustrations/no_supply_demand.svg,exports/2x/no_supply_demand.png,exports/3x/no_supply_demand.png,"暂无供需信息，发布第一条让会员看见你",发布供需
+search_empty,搜索无结果,illustrations/search_empty.svg,exports/2x/search_empty.png,exports/3x/search_empty.png,"没有找到相关结果，换个关键词再试试",重新搜索
+network_error,网络错误,illustrations/network_error.svg,exports/2x/network_error.png,exports/3x/network_error.png,"网络开小差了，检查网络后再试一次",重新加载
+load_failed,加载失败,illustrations/load_failed.svg,exports/2x/load_failed.png,exports/3x/load_failed.png,"内容加载失败，稍后重新加载",重新加载
+under_review,审核中,illustrations/under_review.svg,exports/2x/under_review.png,exports/3x/under_review.png,"内容正在审核中，通过后将自动展示",刷新状态
+uncertified,未认证（引导认证）,illustrations/uncertified.svg,exports/2x/uncertified.png,exports/3x/uncertified.png,"完成企业认证，解锁供需对接全部权益",去认证
+no_messages,暂无消息,illustrations/no_messages.svg,exports/2x/no_messages.png,exports/3x/no_messages.png,"暂无新消息，有新动态会第一时间提醒你",去看供需
+request_submitted,对接请求已提交,illustrations/request_submitted.svg,exports/2x/request_submitted.png,exports/3x/request_submitted.png,"对接请求已提交，等待对方确认中",查看我的对接
+signed_in_success,签到成功,illustrations/signed_in_success.svg,exports/2x/signed_in_success.png,exports/3x/signed_in_success.png,"今日签到成功，积分已到账",查看积分
