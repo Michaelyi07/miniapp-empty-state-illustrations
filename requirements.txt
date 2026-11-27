@@ -1,2 +1,7 @@
+# Python deps
 numpy>=1.26
-Pillow>=10.0
+Pillow>=13.0
+
+# resvg is an external standalone binary (not pip-installable):
+#   download resvg 0.50.0 from https://github.com/linebender/resvg/releases
+#   (or: cargo install resvg --version 0.50.0) and set RESVG_BIN or put it on PATH

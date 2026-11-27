@@ -85,6 +85,8 @@ anti-aliased fringe is approximated.
 
 ## Verification gates (fail-closed)
 
+Requirements: `pip install -r requirements.txt`; then install the resvg 0.50.0 standalone binary (github.com/linebender/resvg/releases) via `RESVG_BIN` or PATH.
+
 Requirements: `pip install -r requirements.txt` (numpy for G5 pixel sampling, Pillow for decoding).
 
 ```bash
