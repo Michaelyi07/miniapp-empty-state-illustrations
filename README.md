@@ -68,23 +68,20 @@ anti-aliased fringe is approximated.
 
 ## Figma source file
 
-- Design URL: https://www.figma.com/design/QxpvMDPHdSpLBprz79OCK8/Untitled?node-id=0-1
-- Local `.fig` copy: `figma/miniapp-empty-states.fig` (all 10 frames verified
-  present via the file's embedded canvas thumbnail).
-- In the file: page `Empty States` = 10 frames named `illustration/<scene_id>`,
-  page `Build Report` = machine-readable build report (fileKey, variable
-  count, bound/unbound paint counts).
-- All 19 colors exist as Figma COLOR variables (collection `Design Tokens`) and
-  **every solid fill/stroke of rendered geometry in all 10 frames is bound to
-  its variable**. The builder additionally strips importer-default black paints
-  (SVG default `fill=black` on non-fillable elements such as `<line>` and
-  `clipPath` rects — the authored SVGs contain zero black, gates-enforced) and
-  accounts for them in the report's `removedBlackPaints`; any nonzero
-  `unboundPaints` is recorded in `buildErrors`. The report JSON is written
-  into the file's `Build Report` page.
-- To rebuild programmatically: Figma desktop → Plugins → Development → Import
-  plugin from manifest → `tools/fig_build/manifest.json` → run. The plugin is
-  idempotent (cleans variables/pages, rebuilds, reports, closes itself).
+- Design link: https://www.figma.com/design/QxpvMDPHdSpLBprz79OCK8/Untitled?node-id=0-1
+  (owned by the design account; review access is granted on request)
+- The Figma file contains: page `Empty States` = 10 frames named
+  `illustration/<scene_id>`; page `Build Report` = machine-readable build
+  report; all 19 colors as COLOR variables (collection `Design Tokens`).
+- No opaque binary is committed to this repo: the canonical editable sources
+  are the 10 SVG masters (`illustrations/`) plus the DTCG token file
+  (`tokens/tokens.json`) — both are exactly what the Figma file contains, in
+  open formats, anonymously retrievable.
+- To reproduce the Figma file programmatically: Figma desktop → Plugins →
+  Development → Import plugin from manifest → `tools/fig_build/manifest.json`
+  → run. The plugin is idempotent (cleans variables/pages, imports the SVG
+  masters, binds every solid paint to its variable, strips importer-default
+  black paints with an accounting entry, writes the build report, closes).
 
 ## Verification gates (fail-closed)
 
