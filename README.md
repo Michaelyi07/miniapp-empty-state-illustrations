@@ -85,6 +85,8 @@ anti-aliased fringe is approximated.
 
 ## Verification gates (fail-closed)
 
+Requirements: `pip install -r requirements.txt` (numpy for G5 pixel sampling, Pillow for decoding).
+
 ```bash
 python tools/generate_svgs.py   # 1. regenerate 10 SVG masters (hex⊆swatch enforced)
 python tools/export_pngs.py     # 2. resvg @2x/@3x + <=30KB per-PNG enforcement (swatch-anchored palette)
