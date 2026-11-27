@@ -66,23 +66,17 @@ def main():
         for svg in sorted((ROOT / "illustrations").glob("*.svg")):
             dst = d / (svg.stem + ".png")
             subprocess.run([resvg, "--zoom", str(zoom), str(svg), str(dst)], check=True)
+            # uniform pipeline: every PNG goes through the swatch-anchored palette
+            # (identical treatment at 2x and 3x; interior colors stay bit-exact)
+            im = Image.open(dst)
+            save_swatch_anchored(im, dst, swatch)
             size = dst.stat().st_size
-            how = "rgba"
-            if size > TARGET:
-                im = Image.open(dst)
-                save_swatch_anchored(im, dst, swatch)
-                how = "palette-swatch-anchored"
-                size = dst.stat().st_size
-                if size > TARGET:  # ultra-rare: exact palette still too big
-                    save_adaptive(im, dst)
-                    how = "palette-adaptive"
-                    size = dst.stat().st_size
             status = "PASS" if 0 < size <= LIMIT else "FAIL"
             if status == "FAIL":
                 ok = False
             out = Image.open(dst)
             print(f"{subdir}/{dst.name}: {out.size[0]}x{out.size[1]} {size} bytes "
-                  f"{status} (mode={out.mode}, {how})")
+                  f"{status} (mode={out.mode}, palette-swatch-anchored)")
     sys.exit(0 if ok else 1)
 
 if __name__ == "__main__":
