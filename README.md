@@ -76,8 +76,8 @@ anti-aliased fringe is approximated.
   count, bound/unbound paint counts).
 - All 19 colors exist as Figma COLOR variables (collection `Design Tokens`) and
   **every solid fill/stroke in all 10 frames is bound to its variable** — the
-  builder asserts `unboundPaints == 0` during the run and writes the report
-  into the file's `Build Report` page.
+  builder counts unbound paints and records any nonzero count in the report's
+  `buildErrors`; the report JSON is written into the file's `Build Report` page.
 - To rebuild programmatically: Figma desktop → Plugins → Development → Import
   plugin from manifest → `tools/fig_build/manifest.json` → run. The plugin is
   idempotent (cleans variables/pages, rebuilds, reports, closes itself).
