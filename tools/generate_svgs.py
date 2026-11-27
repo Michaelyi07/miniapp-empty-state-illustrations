@@ -68,17 +68,6 @@ def no_activity():
     header = rr(160, 120, 170, 44, 16, C("brand.500")) + rr(160, 144, 170, 20, 0, C("brand.500"))
     grid = "".join(ci(x, y, 7, C("brand.100") if (i, j) in {(1, 0), (0, 2)} else NEU2)
                    for i, y in enumerate((182, 208, 234)) for j, x in enumerate((192, 238, 284)))
-    body = (
-        header + rr(160, 120, 170, 140, 16, NEU0, f' fill-opacity="0"/>')  # card outline under header
-        + rr(160, 120, 170, 140, 16, "none", f' stroke="{NEU2}" stroke-width="2"/>')
-        + header + ring_pair((200, 290), 110, 126)
-        + grid
-        + ln(346, 96, 346, 172, NEU7, 5)
-        + pt("M346,96 L390,108 L346,120 Z", C("warning.600"))
-        + ln(122, 96, 122, 112, C("brand.100"), 5) + ln(114, 104, 130, 104, C("brand.100"), 5)
-        + ci(396, 216, 8, C("teal.100"))
-    )
-    # white card body must sit above stage but below header: rebuild order
     card = rr(160, 120, 170, 140, 16, NEU0)
     body = (card + header + ring_pair((200, 290), 110, 126) + grid
             + ln(346, 96, 346, 172, NEU7, 5) + pt("M346,96 L390,108 L346,120 Z", C("warning.600"))
@@ -163,9 +152,9 @@ def uncertified():
     card = (rr(288, 180, 116, 84, 12, NEU0) + rr(302, 198, 70, 10, 5, NEU2)
             + rr(302, 216, 50, 10, 5, C("teal.100"))
             + ci(386, 248, 14, C("warning.600")) + ci(386, 248, 6, NEU0))
-    arrow = (pt("M262,210 C272,210 276,212 284,216", stroke=C("teal.500"), w=5,
+    arrow = (pt("M260,206 C270,206 274,208 280,212", stroke=C("teal.500"), w=5,
                 extra=' stroke-dasharray="7 7"')
-             + pt("M284,216 L274,208 L276,222 Z", C("teal.500")))
+             + pt("M290,218 L276,210 L280,224 Z", C("teal.500")))
     body = shield + qring + qdots + card + arrow
     return frame("uncertified", NEU1, tint, body)
 
@@ -179,7 +168,7 @@ def no_messages():
              + pt("M312,122 A44 44 0 0 1 312,162", stroke=NEU4, w=5))
     bubbles = (rr(160, 228, 160, 40, 20, NEU0)
                + ci(200, 248, 6, NEU2) + ci(240, 248, 6, NEU2) + ci(280, 248, 6, NEU2)
-               + rr(286, 276, 74, 28, 14, C("brand.100")))
+               + rr(326, 256, 74, 28, 14, C("brand.100")))
     body = bell + waves + bubbles
     return frame("no_messages", NEU1, tint, body)
 
@@ -205,7 +194,7 @@ def signed_in_success():
     check = ci(240, 204, 44, C("success.100")) + pt("M218,204 L234,220 L262,188",
                                                     stroke=C("success.600"), w=10)
     confetti = (rr(326, 88, 11, 11, 2, C("warning.600"), ' transform="rotate(22 331 93)"')
-                + ci(354, 140, 7, C("teal.500"))
+                + ci(386, 122, 7, C("teal.500"))
                 + rr(114, 98, 10, 10, 2, C("brand.500"), ' transform="rotate(-18 119 103)"')
                 + ci(136, 142, 6, C("teal.600")) + ci(356, 210, 6, C("brand.100")))
     star = pt("M352,116 L356,127 L367,131 L356,135 L352,146 L348,135 L337,131 L348,127 Z",

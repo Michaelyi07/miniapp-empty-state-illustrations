@@ -23,10 +23,13 @@ m_svgs = sorted(s["svg"].split("/")[-1] for s in SCENES)
 m_png2 = sorted(s["png_2x"].split("/")[-1] for s in SCENES)
 m_png3 = sorted(s["png_3x"].split("/")[-1] for s in SCENES)
 diff = (set(m_svgs) ^ set(svgs)) | (set(m_png2) ^ set(png2)) | (set(m_png3) ^ set(png3))
-g1 = len(svgs) == 10 and len(png2) == 10 and len(png3) == 10 and not diff
-results.append(("G1 asset parity",
-                f"SVG={len(svgs)} PNG2x={len(png2)} PNG3x={len(png3)} manifest_diff={sorted(diff)}",
-                g1))
+# canvas gate: every SVG must declare viewBox "0 0 480 360" (480x360 rpx on the 750 rpx draft)
+bad_viewbox = [p.name for p in (ROOT / "illustrations").glob("*.svg")
+               if 'viewBox="0 0 480 360"' not in p.read_text(encoding="utf-8")]
+g1 = len(svgs) == 10 and len(png2) == 10 and len(png3) == 10 and not diff and not bad_viewbox
+results.append(("G1 asset parity + canvas",
+                f"SVG={len(svgs)} PNG2x={len(png2)} PNG3x={len(png3)} "
+                f"manifest_diff={sorted(diff)} bad_viewbox={bad_viewbox}", g1))
 
 # ---- G2 volume list ----
 rows, g2 = [], True
@@ -46,33 +49,51 @@ mx = max(r["bytes"] for r in rows)
 results.append(("G2 volume <=30KB", f"rows={len(rows)} max_bytes={mx} fails={sum(1 for r in rows if r['status']=='FAIL')}", g2))
 
 # ---- G3 color sampling checklist ----
-hexre = re.compile(r'(?:fill|stroke)="#([0-9A-Fa-f]{6})"')
+# catch ANY color literal anywhere in the SVG (fill/stroke attributes, style
+# attrs, gradient stops); 3-digit shorthand and css color functions are banned.
+hex_all = re.compile(r"#([0-9A-Fa-f]{6})(?![0-9A-Fa-f])")
+hex_bad = re.compile(r"#[0-9A-Fa-f]{1,5}(?![0-9A-Fa-f])|#[0-9A-Fa-f]{7,}")
+css_bad = re.compile(r"\b(?:rgb|rgba|hsl|hsla)\s*\(")
 lines = ["# Color Sampling Checklist", "",
-         "Every distinct solid fill/stroke hex in each SVG, checked against tokens/tokens.json swatch. Anti-aliased raster fringe excluded by construction (sampling is done on vector attributes).", ""]
+         "Every distinct 6-digit hex color literal anywhere in each SVG (attributes, style, gradient stops), checked against tokens/tokens.json swatch. 3-digit shorthand and rgb()/hsl() functions are banned outright. Anti-aliased raster fringe excluded by construction (sampling is done on vector attributes).", ""]
 g3, total_oos = True, 0
 for s in SCENES:
     svg = (ROOT / s["svg"]).read_text(encoding="utf-8")
-    sampled = sorted({"#" + h.upper() for h in hexre.findall(svg)})
+    sampled = sorted({"#" + h.upper() for h in hex_all.findall(svg)})
     oos = [h for h in sampled if h.upper() not in SWATCH]
-    total_oos += len(oos)
-    g3 &= not oos
+    shorthands = hex_bad.findall(svg)
+    cssfuncs = css_bad.findall(svg)
+    total_oos += len(oos) + len(shorthands) + len(cssfuncs)
+    g3 &= not oos and not shorthands and not cssfuncs
     lines.append(f"## {s['id']}（{s['name_zh']}）")
     lines.append("- sampled: " + (", ".join(sampled) if sampled else "(none)"))
     lines.append(f"- out-of-swatch: {len(oos)}{' -> ' + ', '.join(oos) if oos else ''}")
-    lines.append(f"- verdict: {'PASS' if not oos else 'FAIL'}")
+    lines.append(f"- banned literals (shorthand/css-func): {len(shorthands) + len(cssfuncs)}")
+    lines.append(f"- verdict: {'PASS' if (not oos and not shorthands and not cssfuncs) else 'FAIL'}")
     lines.append("")
-lines.append(f"swatch size: {len(SWATCH)} tokens; total out-of-swatch literals: {total_oos}")
+lines.append(f"swatch size: {len(SWATCH)} tokens; total violations: {total_oos}")
 lines.append(f"overall: {'PASS' if g3 else 'FAIL'}")
 (ROOT / "tables" / "color_checklist.md").write_text("\n".join(lines), encoding="utf-8")
-results.append(("G3 color sampling", f"out_of_swatch_literals={total_oos} swatch={len(SWATCH)}", g3))
+results.append(("G3 color sampling", f"violations={total_oos} swatch={len(SWATCH)}", g3))
 
 # ---- G4 copy table ----
+ORDER_SCENE_NAMES = {  # verbatim from the order text — E233 literal-match gate
+    "no_activity": "暂无活动", "no_supply_demand": "暂无供需",
+    "search_empty": "搜索无结果", "network_error": "网络错误",
+    "load_failed": "加载失败", "under_review": "审核中",
+    "uncertified": "未认证（引导认证）", "no_messages": "暂无消息",
+    "request_submitted": "对接请求已提交", "signed_in_success": "签到成功",
+}
 copy_rows = list(csv.DictReader(open(ROOT / "tables" / "copy_table.csv", encoding="utf-8-sig")))
 missing = [r["id"] for r in copy_rows
            if not r["empty_text_zh"].strip() or not r["button_label_zh"].strip()]
 ids_match = sorted(r["id"] for r in copy_rows) == sorted(s["id"] for s in SCENES)
-g4 = len(copy_rows) == 10 and not missing and ids_match
-results.append(("G4 copy table", f"rows={len(copy_rows)} empty_fields={missing} ids_match={ids_match}", g4))
+name_mismatch = {r["id"]: r["scene_name_zh"] for r in copy_rows
+                 if ORDER_SCENE_NAMES.get(r["id"]) != r["scene_name_zh"]}
+g4 = len(copy_rows) == 10 and not missing and ids_match and not name_mismatch
+results.append(("G4 copy table",
+                f"rows={len(copy_rows)} empty_fields={missing} ids_match={ids_match} "
+                f"verbatim_name_mismatch={name_mismatch}", g4))
 
 print("SWATCH:", len(SWATCH), "tokens")
 for name, detail, ok in results:

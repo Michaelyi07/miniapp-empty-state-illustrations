@@ -62,6 +62,9 @@ format and is consumed by three places, all swappable in one step:
 Copy + button wiring per `tables/copy_table.csv`. PNGs have transparent
 backgrounds; use @2x for 480×360rpx logical size on 2x DPR devices and @3x on
 3x DPR devices. SVG masters can be imported directly into any vector tool.
+Note: files exceeding the 30 KB target after rasterization are re-exported as
+≤256-color palette PNGs — solid fills stay exactly on the swatch; only the
+anti-aliased fringe is approximated.
 
 ## Figma source file
 
