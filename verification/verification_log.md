@@ -27,3 +27,10 @@ PASS G3 color sampling | violations=0 swatch=19
 PASS G4 copy table | rows=10 empty_fields=[] ids_match=True verbatim_name_mismatch={}
 PASS G5 PNG pixel sampling | interior pixels exactly on swatch: PASS
 # exit=0
+
+
+## 2026-11-28 rework-round precheck fixes (G6 + offline self-test)
+- G6 PNG metadata chunk audit added to tools/gates.py (fail-closed; whitelist IHDR/PLTE/tRNS/IDAT/IEND)
+- tests/test_offline_gates.py committed — runs G1-G6 offline (no resvg, no network)
+- $ python tools/gates.py  -> PASS G1..G6 (exit 0); PASS G6 PNG chunk whitelist | files=20 non_whitelist_total=0
+- $ python -m pytest tests/ -v -> 1 passed in 64.21s (2026-11-28)

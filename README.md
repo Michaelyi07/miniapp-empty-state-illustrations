@@ -92,8 +92,14 @@ Requirements: `pip install -r requirements.txt` (numpy for G5 pixel sampling, Pi
 ```bash
 python tools/generate_svgs.py   # 1. regenerate 10 SVG masters (hex⊆swatch enforced)
 python tools/export_pngs.py     # 2. resvg @2x/@3x + <=30KB per-PNG enforcement (swatch-anchored palette)
-python tools/gates.py           # 3. G1 parity/canvas, G2 volume, G3 vector colors, G4 copy, G5 PNG pixels
+python tools/gates.py           # 3. G1 parity/canvas, G2 volume, G3 vector colors, G4 copy, G5 PNG pixels, G6 chunk whitelist
 ```
+
+Offline self-test (no resvg, no network): `pytest tests/test_offline_gates.py`
+re-runs G1-G6 from committed assets only. resvg 0.50.0 is required ONLY to
+regenerate the PNGs (step 2); every acceptance property is verifiable from the
+committed files with Pillow/numpy alone. All committed PNGs carry zero metadata
+chunks (G6 byte-level audit: IHDR/PLTE/tRNS/IDAT/IEND only).
 
 Raw outputs with environment versions: `verification/verification_log.md`.
 

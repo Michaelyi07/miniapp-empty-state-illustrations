@@ -88,3 +88,26 @@ overall: PASS
 - 3x/under_review.png: interior_colors=8 out_of_swatch=0 verdict=PASS
 
 overall: PASS — interior (non-anti-aliased) pixels are exactly swatch colors; edge pixels are rasterization interpolations of neighboring colors (disclosed).
+
+## PNG metadata chunk audit (G6)
+- 2x/load_failed.png: chunks=5 non_whitelist=[]
+- 2x/network_error.png: chunks=5 non_whitelist=[]
+- 2x/no_activity.png: chunks=5 non_whitelist=[]
+- 2x/no_messages.png: chunks=5 non_whitelist=[]
+- 2x/no_supply_demand.png: chunks=5 non_whitelist=[]
+- 2x/request_submitted.png: chunks=5 non_whitelist=[]
+- 2x/search_empty.png: chunks=5 non_whitelist=[]
+- 2x/signed_in_success.png: chunks=5 non_whitelist=[]
+- 2x/uncertified.png: chunks=5 non_whitelist=[]
+- 2x/under_review.png: chunks=5 non_whitelist=[]
+- 3x/load_failed.png: chunks=5 non_whitelist=[]
+- 3x/network_error.png: chunks=5 non_whitelist=[]
+- 3x/no_activity.png: chunks=5 non_whitelist=[]
+- 3x/no_messages.png: chunks=5 non_whitelist=[]
+- 3x/no_supply_demand.png: chunks=5 non_whitelist=[]
+- 3x/request_submitted.png: chunks=5 non_whitelist=[]
+- 3x/search_empty.png: chunks=5 non_whitelist=[]
+- 3x/signed_in_success.png: chunks=5 non_whitelist=[]
+- 3x/uncertified.png: chunks=5 non_whitelist=[]
+- 3x/under_review.png: chunks=5 non_whitelist=[]
+whitelist=['IDAT', 'IEND', 'IHDR', 'PLTE', 'tRNS']; overall: PASS — no metadata chunks in any PNG

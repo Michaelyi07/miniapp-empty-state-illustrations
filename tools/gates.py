@@ -128,6 +128,30 @@ with open(ROOT / "tables" / "color_checklist.md", "a", encoding="utf-8") as f:
     f.write("\n" + "\n".join(lines_png) + "\n")
 results.append(("G5 PNG pixel sampling", f"interior pixels exactly on swatch: {'PASS' if g5 else 'FAIL'}", g5))
 
+# ---- G6 PNG metadata chunk audit (public-repo safety, fail-closed) ----
+# Binary PNGs in a public repo must carry no metadata chunks (tEXt/iTXt/zTXt/
+# eXIf/pHYs/...) that could smuggle EXIF/IPTC-style data; whitelist = structural
+# chunks only. Parsed with struct directly — no decoder trust, byte-level proof.
+import struct
+WHITELIST = {b"IHDR", b"PLTE", b"tRNS", b"IDAT", b"IEND"}
+g6, non_wl_total, audit_lines = True, 0, []
+for sub in ("2x", "3x"):
+    for p in sorted((ROOT / "exports" / sub).glob("*.png")):
+        data = p.read_bytes()
+        names, pos = [], 8
+        while pos < len(data):
+            names.append(data[pos + 4:pos + 8])
+            pos += 12 + struct.unpack(">I", data[pos:pos + 4])[0]
+        bad = [c.decode() for c in names if c not in WHITELIST]
+        non_wl_total += len(bad)
+        g6 &= not bad
+        audit_lines.append(f"- {sub}/{p.name}: chunks={len(names)} non_whitelist={bad}")
+audit_lines.append(f"whitelist={sorted(w.decode() for w in WHITELIST)}; "
+                   f"overall: {'PASS' if g6 else 'FAIL'} — no metadata chunks in any PNG")
+with open(ROOT / "tables" / "color_checklist.md", "a", encoding="utf-8") as f:
+    f.write("\n## PNG metadata chunk audit (G6)\n" + "\n".join(audit_lines) + "\n")
+results.append(("G6 PNG chunk whitelist", f"files=20 non_whitelist_total={non_wl_total}", g6))
+
 print("SWATCH:", len(SWATCH), "tokens")
 for name, detail, ok in results:
     print(f"{'PASS' if ok else 'FAIL'} {name} | {detail}")
